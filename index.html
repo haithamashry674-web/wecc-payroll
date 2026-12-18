@@ -883,5 +883,24 @@ renderAll();
  body.printing #pay th:nth-child(10),body.printing #pay td:nth-child(10){width:3.2%!important}
 }
 </style>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
+  const firebaseConfig = {
+    apiKey: "AIzaSyBISk9P1yXzcFOv74afBtEac4zrlO8w6_8",
+    authDomain: "wecc-payroll.firebaseapp.com",
+    projectId: "wecc-payroll",
+    storageBucket: "wecc-payroll.firebasestorage.app",
+    messagingSenderId: "1095242786419",
+    appId: "1:1095242786419:web:c7e23c2c12886cd117ec06"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  window.db = db;
+  window.fb = { collection, doc, setDoc, deleteDoc, onSnapshot };
+  window.dispatchEvent(new Event("firebase-ready"));
+</script>
 </body></html>
