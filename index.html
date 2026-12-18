@@ -903,4 +903,34 @@ renderAll();
   window.fb = { collection, doc, setDoc, deleteDoc, onSnapshot };
   window.dispatchEvent(new Event("firebase-ready"));
 </script>
+  <script>
+(function(){
+  var KEYS=['wecc_emps_v2','wecc_details_v2','wecc_pay_meta','wecc_pay_archives'];
+  var origSet=localStorage.setItem.bind(localStorage);
+  var timer=null;
+  function pushCloud(){
+    if(!window.db||!window.fb)return;
+    var data={};
+    KEYS.forEach(function(k){data[k]=localStorage.getItem(k)||'';});
+    window.fb.setDoc(window.fb.doc(window.db,'payroll','state'),data).catch(function(e){console.log(e);});
+  }
+  localStorage.setItem=function(k,v){
+    origSet(k,v);
+    if(KEYS.indexOf(k)>=0){clearTimeout(timer);timer=setTimeout(pushCloud,800);}
+  };
+  window.addEventListener('firebase-ready',function(){
+    window.fb.onSnapshot(window.fb.doc(window.db,'payroll','state'),function(snap){
+      if(!snap.exists()){pushCloud();return;}
+      var data=snap.data(),changed=false;
+      KEYS.forEach(function(k){
+        if(data[k]&&data[k]!==localStorage.getItem(k)){origSet(k,data[k]);changed=true;}
+      });
+      if(changed&&!sessionStorage.getItem('wecc_cloud_loaded')){
+        sessionStorage.setItem('wecc_cloud_loaded','1');
+        location.reload();
+      }
+    });
+  });
+})();
+</script>
 </body></html>
